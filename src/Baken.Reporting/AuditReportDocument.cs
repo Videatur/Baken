@@ -173,7 +173,7 @@ public sealed class AuditReportDocument(AuditReport report) : IDocument
                 table.Cell(action.Title);
                 table.Cell(action.Owner ?? "Not assigned");
                 table.Cell(Labels.Day(action.DueOn));
-                table.Cell(action.Status.ToString());
+                table.Cell(Labels.For(action.Status));
             }
         });
     }

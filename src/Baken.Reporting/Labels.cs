@@ -1,5 +1,6 @@
 using System.Globalization;
 using Baken.Domain.Common;
+using Baken.Domain.Improvements;
 using Baken.Domain.Incidents;
 
 namespace Baken.Reporting;
@@ -41,4 +42,6 @@ internal static class Labels
         Significance.NotSignificant => "Not significant",
         _ => "Not decided yet",
     };
+
+    public static string For(ActionStatus status) => status == ActionStatus.InProgress ? "In progress" : status.ToString();
 }
