@@ -1,0 +1,311 @@
+{
+  "id": "cyfun-2025-basic",
+  "name": "CyFun 2025 Basic",
+  "keyMeasureTarget": 2.5,
+  "totalTarget": 2.5,
+  "notApplicableScore": 2.5,
+  "categories": [
+    {
+      "code": "GV.OC",
+      "function": "Govern",
+      "name": "Organisational context",
+      "controls": [
+        {
+          "code": "GV.OC-03.1",
+          "title": "Know which cybersecurity laws and contracts apply to you, and comply with them",
+          "evidenceHint": "List of applicable laws and contract clauses, with an owner for each"
+        }
+      ]
+    },
+    {
+      "code": "GV.RM",
+      "function": "Govern",
+      "name": "Risk management strategy",
+      "controls": [
+        {
+          "code": "GV.RM-03.1",
+          "title": "Have a strategy for cyber risk that is part of how the company manages risk in general",
+          "evidenceHint": "Risk strategy approved by management"
+        }
+      ]
+    },
+    {
+      "code": "GV.RR",
+      "function": "Govern",
+      "name": "Roles, responsibilities and authorities",
+      "controls": [
+        {
+          "code": "GV.RR-04.1",
+          "title": "Verify who people are before they get access to your most critical information or technology",
+          "evidenceHint": "Onboarding checklist, identity checks for sensitive roles"
+        }
+      ]
+    },
+    {
+      "code": "GV.PO",
+      "function": "Govern",
+      "name": "Policy",
+      "controls": [
+        {
+          "code": "GV.PO-01.1",
+          "title": "Write down, approve and regularly review your cybersecurity policies and procedures",
+          "evidenceHint": "Approved policy with version and review date"
+        }
+      ]
+    },
+    {
+      "code": "ID.AM",
+      "function": "Identify",
+      "name": "Asset management",
+      "controls": [
+        {
+          "code": "ID.AM-01.1",
+          "title": "Keep an up-to-date list of hardware, network devices and cloud-hosted machines",
+          "evidenceHint": "Export of the asset inventory"
+        },
+        {
+          "code": "ID.AM-02.1",
+          "title": "Keep an up-to-date list of software, digital services and business systems",
+          "evidenceHint": "Software inventory, list of SaaS subscriptions"
+        },
+        {
+          "code": "ID.AM-05.1",
+          "title": "Rank assets by how critical they are to the business",
+          "evidenceHint": "Inventory with a criticality column"
+        },
+        {
+          "code": "ID.AM-07.1",
+          "title": "Know which data you store and use",
+          "evidenceHint": "Data register, for example the GDPR record of processing"
+        },
+        {
+          "code": "ID.AM-08.2",
+          "title": "Install security updates for operating systems and critical components",
+          "evidenceHint": "Patch report from the last month",
+          "keyMeasure": true
+        }
+      ]
+    },
+    {
+      "code": "ID.RA",
+      "function": "Identify",
+      "name": "Risk assessment",
+      "controls": [
+        {
+          "code": "ID.RA-01.1",
+          "title": "Find the threats and vulnerabilities in your systems and premises",
+          "evidenceHint": "Vulnerability scan report"
+        },
+        {
+          "code": "ID.RA-05.1",
+          "title": "Assess risks from threats, vulnerabilities and their effect on the business",
+          "evidenceHint": "Risk register with scores and decisions"
+        }
+      ]
+    },
+    {
+      "code": "ID.IM",
+      "function": "Identify",
+      "name": "Improvement",
+      "controls": [
+        {
+          "code": "ID.IM-03.1",
+          "title": "Review every incident afterwards and act on the lessons learned",
+          "evidenceHint": "Post-incident review with follow-up actions"
+        }
+      ]
+    },
+    {
+      "code": "PR.AA",
+      "function": "Protect",
+      "name": "Identity management, authentication and access control",
+      "controls": [
+        {
+          "code": "PR.AA-01.1",
+          "title": "Manage the identities and credentials of people, services and devices",
+          "evidenceHint": "Joiner-mover-leaver procedure, account overview",
+          "keyMeasure": true
+        },
+        {
+          "code": "PR.AA-03.1",
+          "title": "Configure and monitor wireless networks securely, the guest network included",
+          "evidenceHint": "Wi-Fi configuration, separate guest network"
+        },
+        {
+          "code": "PR.AA-03.2",
+          "title": "Require multi-factor authentication for remote access",
+          "evidenceHint": "Conditional access policy or VPN settings",
+          "keyMeasure": true
+        },
+        {
+          "code": "PR.AA-05.1",
+          "title": "Define, enforce and review who has which access rights",
+          "evidenceHint": "Access matrix and the last access review",
+          "keyMeasure": true
+        },
+        {
+          "code": "PR.AA-05.2",
+          "title": "Decide who needs access to business-critical information and technology, and how they get it",
+          "evidenceHint": "List of people with access to critical systems",
+          "keyMeasure": true
+        },
+        {
+          "code": "PR.AA-05.3",
+          "title": "Give people only the access their job requires",
+          "evidenceHint": "Role definitions, sample of user rights",
+          "keyMeasure": true
+        },
+        {
+          "code": "PR.AA-05.4",
+          "title": "Don't use administrator accounts for everyday work",
+          "evidenceHint": "List of administrators with separate accounts",
+          "keyMeasure": true
+        },
+        {
+          "code": "PR.AA-06.1",
+          "title": "Control and monitor physical access to buildings and critical rooms",
+          "evidenceHint": "Badge system report, key register"
+        }
+      ]
+    },
+    {
+      "code": "PR.AT",
+      "function": "Protect",
+      "name": "Awareness and training",
+      "controls": [
+        {
+          "code": "PR.AT-01.1",
+          "title": "Train everyone regularly to recognise and report cyber threats",
+          "evidenceHint": "Training attendance, phishing test results"
+        }
+      ]
+    },
+    {
+      "code": "PR.DS",
+      "function": "Protect",
+      "name": "Data security",
+      "controls": [
+        {
+          "code": "PR.DS-01.9",
+          "title": "Dispose of equipment and data carriers safely",
+          "evidenceHint": "Certificates of destruction, wiping procedure"
+        },
+        {
+          "code": "PR.DS-11.1",
+          "title": "Back up critical data and keep the copy on a different system",
+          "evidenceHint": "Backup report and the last restore test",
+          "keyMeasure": true
+        }
+      ]
+    },
+    {
+      "code": "PR.PS",
+      "function": "Protect",
+      "name": "Platform security",
+      "controls": [
+        {
+          "code": "PR.PS-04.1",
+          "title": "Keep and check logs of important systems",
+          "evidenceHint": "Log settings, notes of log reviews",
+          "keyMeasure": true
+        },
+        {
+          "code": "PR.PS-05.1",
+          "title": "Filter web and e-mail traffic",
+          "evidenceHint": "Configuration of the mail and web filter"
+        }
+      ]
+    },
+    {
+      "code": "PR.IR",
+      "function": "Protect",
+      "name": "Technology infrastructure resilience",
+      "controls": [
+        {
+          "code": "PR.IR-01.1",
+          "title": "Protect every network with a firewall that is actively maintained",
+          "evidenceHint": "Firewall rules and update status",
+          "keyMeasure": true
+        },
+        {
+          "code": "PR.IR-01.2",
+          "title": "Separate critical systems from the rest of the network",
+          "evidenceHint": "Network diagram with segments",
+          "keyMeasure": true
+        }
+      ]
+    },
+    {
+      "code": "DE.CM",
+      "function": "Detect",
+      "name": "Continuous monitoring",
+      "controls": [
+        {
+          "code": "DE.CM-01.1",
+          "title": "Run firewalls at the network boundary and on laptops and servers",
+          "evidenceHint": "Endpoint firewall policy"
+        },
+        {
+          "code": "DE.CM-01.2",
+          "title": "Install anti-malware software and keep it up to date",
+          "evidenceHint": "Coverage report of the endpoint protection",
+          "keyMeasure": true
+        },
+        {
+          "code": "DE.CM-03.1",
+          "title": "Use endpoint and network protection to spot dangerous behaviour",
+          "evidenceHint": "Alert overview from EDR or network monitoring"
+        }
+      ]
+    },
+    {
+      "code": "DE.AE",
+      "function": "Detect",
+      "name": "Adverse event analysis",
+      "controls": [
+        {
+          "code": "DE.AE-03.1",
+          "title": "Turn on logging in your security tools, back the logs up and review them",
+          "evidenceHint": "Retention settings, log review report",
+          "keyMeasure": true
+        }
+      ]
+    },
+    {
+      "code": "RS.MA",
+      "function": "Respond",
+      "name": "Incident management",
+      "controls": [
+        {
+          "code": "RS.MA-01.1",
+          "title": "Have an incident response plan with clear roles, and use it",
+          "evidenceHint": "Incident response plan, report of the last exercise"
+        }
+      ]
+    },
+    {
+      "code": "RS.CO",
+      "function": "Respond",
+      "name": "Incident response reporting and communication",
+      "controls": [
+        {
+          "code": "RS.CO-02.1",
+          "title": "Tell employees about incidents in clear language",
+          "evidenceHint": "Example of an internal incident message"
+        }
+      ]
+    },
+    {
+      "code": "RC.RP",
+      "function": "Recover",
+      "name": "Incident recovery plan execution",
+      "controls": [
+        {
+          "code": "RC.RP-01.1",
+          "title": "Have a recovery process for disasters and cyber incidents, and use it",
+          "evidenceHint": "Recovery plan, report of the last test"
+        }
+      ]
+    }
+  ]
+}
