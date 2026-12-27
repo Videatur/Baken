@@ -32,6 +32,11 @@ builder.Services.AddSingleton<QuestionnaireLinks>();
 // Enums travel by name ("Ransomware"), which is also what the frontend works with.
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+// In Azure the frontend has its own address (Static Web Apps). Locally nginx or Vite passes the calls on, so nothing is needed.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod().WithExposedHeaders("Content-Disposition")));
+
 // The API runs behind exactly one proxy (App Service or nginx), which passes on the caller's address for the rate limiter.
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -46,6 +51,7 @@ app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSecurityHeaders();
+app.UseCors();
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
