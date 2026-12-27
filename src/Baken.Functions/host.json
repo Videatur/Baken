@@ -9,6 +9,11 @@
     }
   },
   "extensions": {
+    "queues": {
+      "maxPollingInterval": "00:00:10",
+      "maxDequeueCount": 50,
+      "visibilityTimeout": "00:01:00"
+    },
     "durableTask": {
       "hubName": "BakenReminders"
     }

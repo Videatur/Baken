@@ -67,8 +67,9 @@ public static class ReminderWorkflow
         var timer = context.CreateTimer(moment.Value.UtcDateTime, cancelTimer.Token);
         var winner = await Task.WhenAny(timer, changed);
 
-        // A timer that is still running would keep the workflow from finishing.
-        await cancelTimer.CancelAsync();
+        // A timer that is still running would keep the workflow from finishing. Not CancelAsync: it continues on
+        // another thread, and a workflow has to run on the one thread that can replay it step by step.
+        cancelTimer.Cancel();
         return winner == timer;
     }
 }
