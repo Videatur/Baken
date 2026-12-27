@@ -1,0 +1,100 @@
+# Runs all of Baken on one machine, without any Azure account:
+#   docker compose up --build
+#
+#   http://localhost:5173   the application (demo sign-in, the role can be switched at the bottom left)
+#   http://localhost:8025   the reminder e-mails, caught by Mailpit
+#   http://localhost:18888  traces and logs in the Aspire dashboard
+#
+# The passwords below only protect a throwaway database on your own machine.
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: Baken-local-dev-1
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-C", "-S", "localhost", "-U", "sa", "-P", "Baken-local-dev-1", "-Q", "SELECT 1"]
+      interval: 5s
+      retries: 20
+
+  # Emulates Azure Storage: evidence files, ledger digests, the queue and the state of the workflows.
+  storage:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite --location /data --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --skipApiVersionCheck
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    volumes:
+      - storage-data:/data
+
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+  telemetry:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.3
+    environment:
+      DASHBOARD__FRONTEND__AUTHMODE: Unsecured
+      DASHBOARD__OTLP__AUTHMODE: Unsecured
+    ports:
+      - "18888:18888"
+
+  api:
+    image: baken/api
+    build:
+      context: .
+      target: api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Baken: Server=sqlserver;Database=Baken;User Id=sa;Password=Baken-local-dev-1;TrustServerCertificate=true
+      # The account name and key of Azurite are fixed and public, they are the same for everyone.
+      ConnectionStrings__Storage: &storage DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://storage:10000/devstoreaccount1;QueueEndpoint=http://storage:10001/devstoreaccount1;TableEndpoint=http://storage:10002/devstoreaccount1
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://telemetry:18889
+      OTEL_SERVICE_NAME: api
+    ports:
+      - "5200:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      storage:
+        condition: service_started
+    restart: unless-stopped
+
+  functions:
+    image: baken/functions
+    build:
+      context: .
+      target: functions
+    environment:
+      AzureWebJobsStorage: *storage
+      Storage: *storage
+      FUNCTIONS_WORKER_RUNTIME: dotnet-isolated
+      # Azure sets this by itself; Durable Functions doesn't start a workflow without it.
+      WEBSITE_HOSTNAME: localhost:80
+      BakenApi__BaseAddress: http://api:8080
+      BakenApi__DemoMode: "true"
+      Web__BaseAddress: http://localhost:5173
+      Email__Smtp__Host: mail
+      Email__Smtp__Port: "1025"
+      Email__Sender: baken@localhost
+    depends_on: [api, storage, mail]
+    restart: unless-stopped
+
+  web:
+    image: baken/web
+    build: src/Web
+    ports:
+      - "5173:8080"
+    depends_on: [api]
+
+volumes:
+  sql-data:
+  storage-data:
