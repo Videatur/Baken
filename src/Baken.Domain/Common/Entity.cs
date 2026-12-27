@@ -6,7 +6,7 @@ namespace Baken.Domain.Common;
 /// </summary>
 public abstract class Entity
 {
-    /// <summary>Version 7 guids grow over time, so they don't fragment the clustered index.</summary>
+    /// <summary>Known before saving, so children and events can refer to it right away.</summary>
     public Guid Id { get; protected init; } = Guid.CreateVersion7();
 
     /// <summary>The company that owns this row: its Entra ID directory id.</summary>
