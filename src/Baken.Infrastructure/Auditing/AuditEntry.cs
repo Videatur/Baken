@@ -33,9 +33,7 @@ internal sealed class AuditEntryConfiguration : IEntityTypeConfiguration<AuditEn
 {
     public void Configure(EntityTypeBuilder<AuditEntry> builder)
     {
-        // To read back identity values EF Core normally inserts several rows with one MERGE, and SQL Server
-        // refuses MERGE on an append-only table. Without the OUTPUT clause it uses plain INSERTs.
-        builder.ToTable("AuditTrail", table => table.UseSqlOutputClause(false));
+        builder.ToTable("AuditTrail");
         builder.HasKey(entry => entry.Sequence);
         builder.Property(entry => entry.UserId).HasMaxLength(100);
         builder.Property(entry => entry.UserName).HasMaxLength(200);

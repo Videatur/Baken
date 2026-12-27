@@ -51,6 +51,9 @@ public static class InfrastructureExtensions
         builder.Services.AddScoped<OutboxInterceptor>();
         builder.Services.AddDbContext<BakenDbContext>((services, options) => options
             .UseSqlServer(connectionString, sql => sql
+                // One statement per row. EF Core inserts four or more audit entries with a MERGE, to read back their
+                // numbers, and SQL Server refuses MERGE on an append-only table. Saves are small, so this costs little.
+                .MaxBatchSize(1)
                 .EnableRetryOnFailure()
                 .UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery))
             .AddInterceptors(

@@ -37,6 +37,23 @@ public class ComplianceApiTests(BakenApi api)
         actions!.Single().ControlCode.ShouldBe("PR.DS-11.1");
     }
 
+    /// <summary>Saves dozens of rows at once: that once made EF Core use a MERGE, which the audit ledger refuses.</summary>
+    [Fact]
+    public async Task Every_gap_gets_an_action_when_nothing_is_in_place_yet()
+    {
+        var (officer, _) = await api.CreateCompanyAsync();
+        await officer.PostAsync("/api/assessments", null);
+        foreach (var control in CyFunCatalogue.Basic2025.Controls)
+        {
+            await AnswerAsync(officer, control.Code, level: 1);
+        }
+
+        (await officer.PostAsync("/api/actions/from-gaps", null)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var actions = await officer.GetFromJsonAsync<ActionEndpoints.ActionResponse[]>("/api/actions", BakenApi.Json);
+        actions!.Length.ShouldBe(CyFunCatalogue.Basic2025.Controls.Count());
+    }
+
     [Fact]
     public async Task Evidence_comes_back_unchanged_and_as_an_attachment()
     {
