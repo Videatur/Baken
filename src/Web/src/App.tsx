@@ -7,6 +7,8 @@ import { ErrorMessage } from './components/ErrorMessage';
 import { Layout } from './components/Layout';
 import { ActionsPage } from './pages/ActionsPage';
 import { AssessmentPage } from './pages/AssessmentPage';
+import { AuditPage } from './pages/AuditPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { IncidentPage } from './pages/IncidentPage';
 import { IncidentsPage } from './pages/IncidentsPage';
 import { QuestionnairePage } from './pages/QuestionnairePage';
@@ -25,11 +27,13 @@ export function App() {
           </SignedIn>
         }
       >
+        <Route index element={<DashboardPage />} />
         <Route path="/incidents" element={<IncidentsPage />} />
         <Route path="/incidents/:id" element={<IncidentPage />} />
         <Route path="/assessment" element={<AssessmentPage />} />
         <Route path="/actions" element={<ActionsPage />} />
         <Route path="/suppliers" element={<SuppliersPage />} />
+        <Route path="/audit" element={<AuditPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
