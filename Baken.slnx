@@ -1,8 +1,12 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Baken.Api/Baken.Api.csproj" />
+    <Project Path="src/Baken.Contracts/Baken.Contracts.csproj" />
     <Project Path="src/Baken.Domain/Baken.Domain.csproj" />
+    <Project Path="src/Baken.Infrastructure/Baken.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Baken.Api.Tests/Baken.Api.Tests.csproj" />
     <Project Path="tests/Baken.Domain.Tests/Baken.Domain.Tests.csproj" />
   </Folder>
 </Solution>
