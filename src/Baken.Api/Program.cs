@@ -6,6 +6,7 @@ using Baken.Api.Features.Automation;
 using Baken.Api.Features.Dashboard;
 using Baken.Api.Features.Incidents;
 using Baken.Api.Features.Organisations;
+using Baken.Api.Features.Reports;
 using Baken.Api.Features.Suppliers;
 using Baken.Api.Hosting;
 using Baken.Api.Security;
@@ -59,6 +60,7 @@ api.MapAssessments();
 api.MapActions();
 api.MapSuppliers();
 api.MapQuestionnaires();
+api.MapReports();
 api.MapAudit();
 app.MapAutomation();
 

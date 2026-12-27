@@ -101,6 +101,19 @@ public class ComplianceApiTests(BakenApi api)
         (await OpenLink(newToken).GetAsync($"/api/questionnaires/{tenantId}")).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
+    [Fact]
+    public async Task The_audit_report_is_a_pdf()
+    {
+        var (officer, _) = await api.CreateCompanyAsync();
+        await IncidentApiTests.RegisterAsync(officer);
+        await officer.PostAsync("/api/assessments", null);
+
+        var response = await officer.GetAsync("/api/reports/audit");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsByteArrayAsync()).AsSpan(0, 5).SequenceEqual("%PDF-"u8).ShouldBeTrue();
+    }
+
     private static async Task AnswerAsync(HttpClient client, string code, int level) =>
         (await client.PutAsJsonAsync(
             $"/api/assessments/current/answers/{code}", new AnswerControl.Request(true, level, level, null), BakenApi.Json))

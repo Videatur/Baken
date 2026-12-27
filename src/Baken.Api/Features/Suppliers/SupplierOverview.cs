@@ -4,8 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Baken.Api.Features.Suppliers;
 
-/// <param name="Risk">Based on the last answered questionnaire, which may be older than the latest one sent.</param>
-public sealed record AssessedSupplier(Supplier Supplier, SupplierQuestionnaire? LatestQuestionnaire, RiskLevel Risk);
+/// <param name="Score">Score of the last answered questionnaire, which may be older than the latest one sent.</param>
+public sealed record AssessedSupplier(Supplier Supplier, SupplierQuestionnaire? LatestQuestionnaire, int? Score)
+{
+    public RiskLevel Risk => SupplierRisk.Assess(Supplier.Criticality, Score);
+}
 
 /// <summary>Combines suppliers with their questionnaires. Used by the supplier page, the dashboard and the audit report.</summary>
 public sealed class SupplierOverview(BakenDbContext db)
@@ -23,6 +26,6 @@ public sealed class SupplierOverview(BakenDbContext db)
     {
         var newestFirst = questionnaires.OrderByDescending(questionnaire => questionnaire.SentAt).ToList();
         var lastScore = newestFirst.FirstOrDefault(questionnaire => questionnaire.Score is not null)?.Score;
-        return new AssessedSupplier(supplier, newestFirst.FirstOrDefault(), SupplierRisk.Assess(supplier.Criticality, lastScore));
+        return new AssessedSupplier(supplier, newestFirst.FirstOrDefault(), lastScore);
     }
 }

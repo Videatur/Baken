@@ -4,6 +4,7 @@
     <Project Path="src/Baken.Contracts/Baken.Contracts.csproj" />
     <Project Path="src/Baken.Domain/Baken.Domain.csproj" />
     <Project Path="src/Baken.Infrastructure/Baken.Infrastructure.csproj" />
+    <Project Path="src/Baken.Reporting/Baken.Reporting.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Baken.Api.Tests/Baken.Api.Tests.csproj" />

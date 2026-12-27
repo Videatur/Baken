@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Baken.Infrastructure\Baken.Infrastructure.csproj" />
+    <ProjectReference Include="..\Baken.Reporting\Baken.Reporting.csproj" />
   </ItemGroup>
 
   <ItemGroup>
