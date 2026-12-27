@@ -73,15 +73,21 @@ public class IncidentApiTests(BakenApi api)
         var workflow = api.SignIn(Guid.NewGuid(), Roles.Automation);
         var url = $"/automation/tenants/{tenantId}/incidents/{incident.Id}";
 
-        var first = await workflow.GetFromJsonAsync<NextReminder>($"{url}/next-reminder", BakenApi.Json);
-        first!.Kind.ShouldBe("Started");
+        var first = await NextReminderAsync(workflow, url);
+        first.Kind.ShouldBe("Started");
         first.Recipient.ShouldBe("security@test.example");
 
         (await workflow.PostAsJsonAsync($"{url}/reminders", new ReminderSent(first.Stage, first.Kind))).EnsureSuccessStatusCode();
 
-        var second = await workflow.GetFromJsonAsync<NextReminder>($"{url}/next-reminder", BakenApi.Json);
-        second!.Kind.ShouldBe("Halfway");
+        var second = await NextReminderAsync(workflow, url);
+        second.Kind.ShouldBe("Halfway");
         (await GetAsync(officer, incident.Id)).Reminders.Count.ShouldBe(1);
+    }
+
+    private static async Task<NextReminder> NextReminderAsync(HttpClient workflow, string url)
+    {
+        var state = await workflow.GetFromJsonAsync<ReminderState>($"{url}/next-reminder", BakenApi.Json);
+        return state!.Next.ShouldNotBeNull();
     }
 
     internal static async Task<IncidentSummary> RegisterAsync(HttpClient client)

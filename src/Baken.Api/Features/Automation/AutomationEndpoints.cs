@@ -3,6 +3,7 @@ using Baken.Api.Security;
 using Baken.Contracts;
 using Baken.Domain.Common;
 using Baken.Domain.Incidents;
+using Baken.Domain.Organisations;
 using Baken.Infrastructure.Auditing;
 using Baken.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -24,29 +25,31 @@ public static class AutomationEndpoints
         group.MapPost("/ledger-digests", SaveLedgerDigest);
     }
 
-    /// <summary>204 means there is nothing left to remind of, and the workflow can stop.</summary>
-    internal static async Task<Results<Ok<NextReminder>, NoContent>> GetNextReminder(
+    internal static async Task<ReminderState> GetNextReminder(
         Guid tenantId, Guid incidentId, BakenDbContext db, CurrentUser user, TimeProvider clock, CancellationToken cancellationToken)
     {
         ActForTenant(user, tenantId);
         var incident = await db.CompleteIncidents().AsNoTracking().FirstOrDefaultAsync(i => i.Id == incidentId, cancellationToken);
         var organisation = await db.Organisations.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
 
-        if (organisation is null || incident?.NextReminder(clock.GetUtcNow()) is not { } reminder)
+        if (incident is null or { Status: IncidentStatus.Closed } || organisation is null)
         {
-            return TypedResults.NoContent();
+            return new ReminderState(IsFinished: true, Next: null);
         }
 
-        return TypedResults.Ok(new NextReminder(
-            reminder.Stage.ToString(),
-            reminder.Kind.ToString(),
-            reminder.SendAt,
-            reminder.DueAt,
-            incident.Reference,
-            incident.Title,
-            organisation.SecurityContactEmail,
-            organisation.Language.ToString()));
+        var planned = incident.NextReminder(clock.GetUtcNow());
+        return new ReminderState(IsFinished: false, planned is null ? null : ToContract(planned, incident, organisation));
     }
+
+    private static NextReminder ToContract(PlannedReminder reminder, Incident incident, Organisation organisation) => new(
+        reminder.Stage.ToString(),
+        reminder.Kind.ToString(),
+        reminder.SendAt,
+        reminder.DueAt,
+        incident.Reference,
+        incident.Title,
+        organisation.SecurityContactEmail,
+        organisation.Language.ToString());
 
     internal static Task<Results<NoContent, NotFound>> RecordReminder(
         Guid tenantId, Guid incidentId, ReminderSent sent, IncidentChange change, CurrentUser user, TimeProvider clock, CancellationToken cancellationToken)

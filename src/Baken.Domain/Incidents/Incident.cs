@@ -188,6 +188,7 @@ public sealed class Incident : AggregateRoot
 
         Status = IncidentStatus.Closed;
         ClosedAt = now;
+        RaiseDeadlinesChanged();
     }
 
     /// <summary>When the first report of <paramref name="stage"/> was sent, or null.</summary>

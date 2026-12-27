@@ -1,0 +1,14 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "Storage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "BakenApi__BaseAddress": "http://localhost:5200",
+    "BakenApi__DemoMode": "true",
+    "Web__BaseAddress": "http://localhost:5173",
+    "Email__Smtp__Host": "localhost",
+    "Email__Smtp__Port": "1025",
+    "Email__Sender": "baken@localhost"
+  }
+}

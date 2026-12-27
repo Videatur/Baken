@@ -1,0 +1,16 @@
+{
+  "version": "2.0",
+  "telemetryMode": "OpenTelemetry",
+  "logging": {
+    "logLevel": {
+      "default": "Information",
+      "DurableTask": "Warning",
+      "Azure.Core": "Warning"
+    }
+  },
+  "extensions": {
+    "durableTask": {
+      "hubName": "BakenReminders"
+    }
+  }
+}
