@@ -1,0 +1,124 @@
+# Deploys to Azure after a successful CI run on main, or by hand.
+# Signs in with OpenID Connect (workload identity federation): there is no Azure secret in GitHub.
+# Required repository variables: AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# AZURE_RESOURCE_GROUP, SPA_CLIENT_ID, API_SCOPE.
+name: Deploy
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    branches: [main]
+    types: [completed]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency: deploy-production
+
+env:
+  RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+
+# Naming the shell makes a step fail when any command in a pipe fails.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      # After a CI run: exactly the commit that was tested, not what was pushed since.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Provision infrastructure
+        id: infra
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+        run: |
+          az deployment group create \
+            --resource-group "$RESOURCE_GROUP" \
+            --parameters infra/main.bicepparam \
+            --query properties.outputs -o json \
+            | jq -r 'to_entries[] | "\(.key)=\(.value.value)"' >> "$GITHUB_OUTPUT"
+
+      # The database only lets the API's network in, so this machine gets a rule for as long as it needs it.
+      - name: Open the database firewall
+        run: |
+          ip=$(curl -fsS https://api.ipify.org)
+          az sql server firewall-rule create -g "$RESOURCE_GROUP" -s "${{ steps.infra.outputs.sqlServerName }}" \
+            -n deployment --start-ip-address "$ip" --end-ip-address "$ip"
+
+      - name: Migrate the database
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          CONNECTION: Server=tcp:${{ steps.infra.outputs.sqlServerHost }},1433;Database=${{ steps.infra.outputs.databaseName }};Authentication=Active Directory Default;Encrypt=True
+        run: |
+          dotnet tool restore
+          dotnet ef database update --project src/Baken.Infrastructure --startup-project src/Baken.Api --connection "$CONNECTION"
+
+      - name: Create the role of the API
+        uses: azure/sql-action@v2
+        with:
+          connection-string: Server=tcp:${{ steps.infra.outputs.sqlServerHost }},1433;Database=${{ steps.infra.outputs.databaseName }};Authentication=Active Directory Default;Encrypt=True
+          path: infra/sql/api-role.sql
+
+      - name: Give the API's identity that role
+        uses: azure/sql-action@v2
+        with:
+          connection-string: Server=tcp:${{ steps.infra.outputs.sqlServerHost }},1433;Database=${{ steps.infra.outputs.databaseName }};Authentication=Active Directory Default;Encrypt=True
+          path: infra/sql/api-user.sql
+          arguments: -v IdentityName="${{ steps.infra.outputs.apiIdentityName }}" IdentityClientId="${{ steps.infra.outputs.apiIdentityClientId }}"
+
+      - name: Close the database firewall
+        if: always() && steps.infra.outcome == 'success'
+        run: |
+          az sql server firewall-rule delete -g "$RESOURCE_GROUP" -s "${{ steps.infra.outputs.sqlServerName }}" -n deployment
+
+      - name: Deploy API
+        run: |
+          dotnet publish src/Baken.Api -c Release -o publish/api
+          (cd publish/api && zip -qr ../api.zip .)
+          az webapp deploy -g "$RESOURCE_GROUP" -n "${{ steps.infra.outputs.apiAppName }}" --type zip --src-path publish/api.zip
+
+      - name: Deploy functions
+        run: |
+          dotnet publish src/Baken.Functions -c Release -o publish/functions
+          (cd publish/functions && zip -qr ../functions.zip .)
+          az functionapp deployment source config-zip \
+            -g "$RESOURCE_GROUP" -n "${{ steps.infra.outputs.functionAppName }}" --src publish/functions.zip
+
+      - name: Build frontend
+        working-directory: src/Web
+        env:
+          VITE_API_URL: ${{ steps.infra.outputs.apiUrl }}
+          VITE_ENTRA_CLIENT_ID: ${{ vars.SPA_CLIENT_ID }}
+          VITE_API_SCOPE: ${{ vars.API_SCOPE }}
+        run: |
+          npm ci
+          npm run build
+          sed "s|__API_URL__|$VITE_API_URL|" staticwebapp.config.json > dist/staticwebapp.config.json
+
+      - name: Deploy frontend
+        run: |
+          token=$(az staticwebapp secrets list -n "${{ steps.infra.outputs.staticWebAppName }}" --query properties.apiKey -o tsv)
+          npx --yes @azure/static-web-apps-cli deploy src/Web/dist --deployment-token "$token" --env production
